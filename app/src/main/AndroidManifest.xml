@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Supabase (Auth + Postgrest) memerlukan jaringan. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Kamera untuk memindai struk langsung di aplikasi (opsional, pengguna tetap bisa pilih galeri/manual). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <!-- Pengingat sadar finansial. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Hanya untuk membaca aplikasi mana yang sedang dibuka. Diaktifkan sendiri oleh pengguna. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Agar daftar aplikasi peluncur (launcher) bisa ditampilkan di Android 11+. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".TabungYukApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.TabungYuk">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.TabungYuk">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            Service pemantau: hanya memeriksa aplikasi mana yang sedang dibuka lewat UsageStatsManager.
+            Tidak mengakses isi layar, notifikasi, SMS, atau data transaksi aplikasi lain.
+        -->
+        <service
+            android:name=".pengingat.DeteksiAplikasiService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Deteksi aplikasi yang sedang dibuka untuk pengingat sadar finansial." />
+        </service>
+    </application>
+
+</manifest>
